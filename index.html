@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Odette · Tu próxima aventura bajo el mar</title>
+<meta name="claude:search" content="Página de regalo para Odette con una intro en forma de vídeo con fotos y música de piano, seguida de un billete de avión que revela el destino: Egipto, con escenas de agua turquesa, pirámides y arrecifes para bucear. Estilo oscuro de mar profundo con tonos turquesa y arena.">
+<style>
+  :root {
+    --deep: #03131f;
+    --sea: #064a5e;
+    --turquoise: #2ee6d6;
+    --sand: #f4d9a6;
+    --foam: #f5fbff;
+    --glass: rgba(255,255,255,.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: radial-gradient(ellipse at top, #08405a 0%, var(--deep) 60%, #01080e 100%);
+    color: var(--foam);
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+
+  /* ===== INTRO EN VÍDEO ===== */
+  #intro {
+    position: fixed; inset: 0; z-index: 100; background: #01080e; overflow: hidden;
+    transition: opacity 1.8s ease;
+  }
+  #intro.hidden { opacity: 0; pointer-events: none; }
+  #intro .slide {
+    position: absolute; inset: 0; opacity: 0; transition: opacity 1.6s ease; transform: scale(1.06);
+  }
+  /* Fondo difuminado para rellenar la pantalla sin recortar la foto */
+  #intro .slide .bgfill {
+    position: absolute; inset: -30px; background-size: cover; background-position: center;
+    filter: blur(28px) brightness(.45);
+  }
+  /* La foto entera, sin recortar caras */
+  #intro .slide .pic {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain;
+  }
+  #intro .slide.on { opacity: 1; animation: kenburns 6s ease-out forwards; }
+  @keyframes kenburns {
+    from { transform: scale(1.04) translate(0, 0); }
+    to   { transform: scale(1.18) translate(-2%, -1.5%); }
+  }
+  #intro::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(to top, rgba(1,8,14,.85) 0%, rgba(1,8,14,.15) 45%, rgba(1,8,14,.5) 100%);
+  }
+  .intro-cap {
+    position: absolute; left: 0; right: 0; bottom: 14%; z-index: 2; text-align: center; padding: 0 24px;
+    font-family: Georgia, "Times New Roman", serif; font-style: italic;
+    font-size: clamp(1.5rem, 4.5vw, 2.8rem); color: #fff;
+    text-shadow: 0 4px 24px rgba(0,0,0,.6);
+    opacity: 0; transform: translateY(14px); transition: opacity 1s ease, transform 1s ease;
+  }
+  .intro-cap.show { opacity: 1; transform: none; }
+  .intro-bar {
+    position: absolute; left: 0; bottom: 0; height: 3px; width: 0; z-index: 2;
+    background: linear-gradient(90deg, var(--turquoise), var(--sand));
+    transition: width .4s linear;
+  }
+  .intro-start {
+    position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; text-align: center; padding: 24px;
+    background: radial-gradient(ellipse at center, #08405a 0%, #01080e 75%);
+    transition: opacity .8s ease;
+  }
+  .intro-start.gone { opacity: 0; pointer-events: none; }
+  .intro-start .small { letter-spacing: .35em; text-transform: uppercase; font-size: .8rem; color: var(--turquoise); }
+  .intro-start h1 { font-family: Georgia, serif; font-size: clamp(2.2rem, 7vw, 4.4rem); margin: 16px 0 8px; font-weight: normal; }
+  .intro-start h1 em { color: var(--sand); }
+  .intro-start p { color: #cde9f0; opacity: .85; margin-bottom: 34px; }
+  .intro-btn, .skip-btn { border: 0; cursor: pointer; font-family: inherit; font-weight: 700; }
+  .intro-btn {
+    padding: 16px 38px; border-radius: 999px; font-size: 1.05rem; color: var(--deep);
+    background: linear-gradient(120deg, var(--turquoise), #2aa6ff);
+    box-shadow: 0 10px 40px rgba(46,230,214,.35); transition: transform .2s;
+  }
+  .intro-btn:hover { transform: translateY(-3px) scale(1.03); }
+  .skip-btn {
+    position: absolute; top: 18px; right: 18px; z-index: 4; padding: 9px 16px; border-radius: 999px;
+    background: rgba(255,255,255,.12); color: var(--foam); font-size: .85rem; font-weight: 600;
+    border: 1px solid rgba(255,255,255,.25); display: none;
+  }
+  #intro.playing .skip-btn { display: block; }
+
+  /* ===== WEB PRINCIPAL ===== */
+  .bubbles { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+  .bubble {
+    position: absolute; bottom: -60px; border-radius: 50%;
+    border: 1px solid rgba(46,230,214,.35);
+    background: radial-gradient(circle at 30% 30%, rgba(255,255,255,.35), rgba(46,230,214,.05) 60%);
+    animation: rise linear infinite;
+  }
+  @keyframes rise { to { transform: translateY(-115vh) translateX(20px); opacity: 0; } }
+
+  main { position: relative; z-index: 1; }
+  section { padding: 90px 22px; max-width: 1040px; margin: 0 auto; }
+
+  .hero {
+    min-height: 100vh; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; text-align: center;
+    padding: 40px 22px;
+  }
+  body:not(.go) .hero * { animation-play-state: paused !important; }
+  .kicker {
+    letter-spacing: .35em; text-transform: uppercase; font-size: .8rem;
+    color: var(--turquoise); opacity: 0; animation: fadeUp 1s .2s forwards;
+  }
+  .hero h1 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(2.6rem, 8vw, 5.6rem); line-height: 1.05; margin: 18px 0 10px;
+    opacity: 0; animation: fadeUp 1.2s .5s forwards;
+  }
+  .hero h1 em { color: var(--sand); font-style: italic; }
+  .hero p.sub {
+    max-width: 560px; font-size: 1.15rem; line-height: 1.6; opacity: 0;
+    animation: fadeUp 1.2s .9s forwards; color: #cde9f0;
+  }
+  .btn {
+    display: inline-block; margin-top: 36px; padding: 16px 34px; border-radius: 999px;
+    background: linear-gradient(120deg, var(--turquoise), #2aa6ff);
+    color: var(--deep); font-weight: 700; font-size: 1.05rem; border: 0; cursor: pointer;
+    box-shadow: 0 10px 40px rgba(46,230,214,.35);
+    opacity: 0; animation: fadeUp 1s 1.4s forwards; transition: transform .2s;
+  }
+  .btn:hover { transform: translateY(-3px) scale(1.03); }
+  .scroll-hint { margin-top: 26px; font-size: .9rem; opacity: .6; animation: bob 2s infinite; }
+  @keyframes bob { 50% { transform: translateY(8px); } }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+
+  .reveal { opacity: 0; transform: translateY(40px); transition: all 1s cubic-bezier(.2,.7,.2,1); }
+  .reveal.in { opacity: 1; transform: none; }
+
+  h2 { font-family: Georgia, serif; font-size: clamp(1.9rem, 5vw, 3rem); text-align: center; margin-bottom: 12px; }
+  h2 span { color: var(--sand); }
+  .lead { text-align: center; color: #b5dbe6; max-width: 620px; margin: 0 auto 44px; line-height: 1.6; }
+
+  /* Billete */
+  .ticket {
+    max-width: 760px; margin: 0 auto; display: grid; grid-template-columns: 1fr 230px;
+    background: linear-gradient(135deg, #f9f1df, #f4d9a6); color: #0b3a4a;
+    border-radius: 22px; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,.5);
+    position: relative;
+  }
+  .ticket .main { padding: 34px 36px; }
+  .ticket .label { font-size: .7rem; letter-spacing: .25em; text-transform: uppercase; color: #6b7d84; }
+  .ticket .value { font-family: Georgia, serif; font-size: 1.7rem; margin-top: 4px; font-weight: bold; }
+  .ticket .hint { font-family: Georgia, serif; font-style: italic; font-size: 1rem; margin-top: 8px; color: #2b5560; max-width: 360px; }
+  .ticket .row { display: flex; gap: 34px; margin-top: 22px; flex-wrap: wrap; }
+  .ticket .stub {
+    background: var(--sea); color: var(--foam); padding: 34px 24px;
+    display: flex; flex-direction: column; justify-content: space-between;
+    border-left: 2px dashed rgba(255,255,255,.4);
+  }
+  .ticket .stub .value { color: var(--turquoise); font-size: 1.2rem; }
+  .ticket::before {
+    content: ""; position: absolute; width: 36px; height: 36px; border-radius: 50%;
+    background: var(--deep); top: 50%; transform: translateY(-50%); left: calc(100% - 248px - 18px);
+  }
+  .ticket.open { animation: wiggle .8s; }
+  @keyframes wiggle { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-2deg); } 75% { transform: rotate(2deg); } }
+
+  /* Sello de destino revelado */
+  .stamp {
+    display: none; color: #b3372c; border: 3px solid #b3372c; border-radius: 8px;
+    padding: 4px 12px; font-family: Georgia, serif; font-weight: bold; letter-spacing: .15em;
+    text-transform: uppercase; font-size: .85rem; transform: rotate(-8deg); margin-top: 10px;
+  }
+  .ticket.revealed .stamp { display: inline-block; animation: stampIn .6s cubic-bezier(.2,1.6,.4,1) both; }
+  @keyframes stampIn { from { transform: rotate(-8deg) scale(2.4); opacity: 0; } to { transform: rotate(-8deg) scale(1); opacity: .9; } }
+
+  /* Escenas de Egipto */
+  .egypt { margin: 60px auto 0; max-width: 1000px; display: none; }
+  .egypt.show { display: block; animation: fadeUp 1s both; }
+  .egypt h3 { font-family: Georgia, serif; font-size: 1.6rem; text-align: center; margin-bottom: 8px; }
+  .egypt .sub-l { text-align: center; color: #b5dbe6; margin-bottom: 28px; }
+  .scenes { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
+  .scene {
+    position: relative; border-radius: 18px; overflow: hidden; aspect-ratio: 4 / 3;
+    box-shadow: 0 16px 40px rgba(0,0,0,.45); border: 4px solid #fff;
+  }
+  .scene svg { width: 100%; height: 100%; display: block; transition: transform 6s ease; }
+  .scene:hover svg { transform: scale(1.06); }
+  .scene figcaption {
+    position: absolute; left: 0; right: 0; bottom: 0; padding: 26px 14px 12px;
+    background: linear-gradient(to top, rgba(1,8,14,.85), transparent); text-align: center;
+    font-family: Georgia, serif; font-style: italic; font-size: .98rem;
+  }
+
+  .pop-zone {
+    margin: 50px auto 0; max-width: 760px; padding: 30px; text-align: center;
+    border: 1px dashed rgba(46,230,214,.45); border-radius: 22px; background: var(--glass);
+  }
+  .pop-zone p { color: #cde9f0; margin-bottom: 18px; }
+  .pop {
+    width: 64px; height: 64px; border-radius: 50%; margin: 8px; border: 0; cursor: pointer;
+    background: radial-gradient(circle at 30% 30%, #fff, var(--turquoise) 45%, #0b7f8a);
+    box-shadow: inset -6px -8px 14px rgba(0,0,0,.25), 0 6px 18px rgba(46,230,214,.3);
+    transition: transform .15s, opacity .2s;
+  }
+  .pop:hover { transform: scale(1.12); }
+  .pop.gone { transform: scale(0); opacity: 0; pointer-events: none; }
+  .pop-msg { margin-top: 18px; font-size: 1.1rem; color: var(--sand); min-height: 1.6em; }
+
+  .perks { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 18px; }
+  .perk { background: var(--glass); border: 1px solid rgba(255,255,255,.1); border-radius: 18px; padding: 26px 22px; text-align: center; }
+  .perk .ico { font-size: 2.2rem; }
+  .perk h3 { margin: 10px 0 6px; font-size: 1.1rem; color: var(--turquoise); }
+  .perk p { font-size: .92rem; color: #b5dbe6; line-height: 1.5; }
+
+  /* Galería */
+  .gallery { columns: 3 240px; column-gap: 18px; }
+  .photo {
+    break-inside: avoid; margin: 0 0 18px; background: #fff; padding: 10px 10px 16px;
+    border-radius: 6px; box-shadow: 0 12px 30px rgba(0,0,0,.35); cursor: zoom-in;
+    transform: rotate(var(--tilt, 0deg)); transition: transform .3s;
+  }
+  .photo:hover { transform: rotate(0) scale(1.02); }
+  .photo img { width: 100%; display: block; border-radius: 3px; }
+  .photo figcaption { color: #0b3a4a; font-family: Georgia, serif; font-style: italic; text-align: center; margin-top: 8px; font-size: .95rem; }
+
+  .lightbox {
+    position: fixed; inset: 0; background: rgba(1,8,14,.94); display: none;
+    align-items: center; justify-content: center; z-index: 50; padding: 20px;
+  }
+  .lightbox.show { display: flex; }
+  .lightbox img { max-width: 92vw; max-height: 84vh; border-radius: 10px; box-shadow: 0 20px 60px rgba(0,0,0,.6); }
+  .lightbox button {
+    position: absolute; background: var(--glass); color: var(--foam); border: 1px solid rgba(255,255,255,.2);
+    width: 48px; height: 48px; border-radius: 50%; font-size: 1.4rem; cursor: pointer;
+  }
+  .lightbox .close { top: 18px; right: 18px; }
+  .lightbox .prev { left: 18px; top: 50%; transform: translateY(-50%); }
+  .lightbox .next { right: 18px; top: 50%; transform: translateY(-50%); }
+
+  .finale { text-align: center; padding-bottom: 120px; }
+  .finale h2 { font-size: clamp(2.2rem, 6vw, 4rem); }
+  .finale p { color: #cde9f0; font-size: 1.1rem; margin-top: 14px; }
+  .sig { margin-top: 28px; font-family: Georgia, serif; font-style: italic; color: var(--sand); font-size: 1.3rem; }
+
+  footer { text-align: center; padding: 30px; font-size: .8rem; opacity: .5; position: relative; z-index: 1; }
+
+  @media (max-width: 680px) {
+    .ticket { grid-template-columns: 1fr; }
+    .ticket .stub { border-left: 0; border-top: 2px dashed rgba(255,255,255,.4); }
+    .ticket::before { display: none; }
+    .ticket .main { padding: 26px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .reveal, .kicker, .hero h1, .hero p.sub, .btn { opacity: 1; transform: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- INTRO: vídeo de fotos con música -->
+<div id="intro" aria-label="Introducción">
+  <div class="intro-start" id="introStart">
+    <div class="small">Un regalo para ti</div>
+    <h1>Odette, <em>esto es para ti</em></h1>
+    <p>Pon el sonido y disfruta del vídeo</p>
+    <button class="intro-btn" id="startBtn">▶ Empezar</button>
+  </div>
+  <div class="intro-cap" id="introCap"></div>
+  <div class="intro-bar" id="introBar"></div>
+  <button class="skip-btn" id="skipBtn">Saltar intro ›</button>
+</div>
+
+<div class="bubbles" id="bubbles"></div>
+
+<main>
+
+  <header class="hero">
+    <div class="kicker">Una sorpresa para ti</div>
+    <h1>Odette, el mar<br>tiene <em>un plan</em> para ti</h1>
+    <p class="sub">Te tenemos preparada una escapada a un lugar de agua turquesa, con arrecifes llenos de vida y un silencio especial bajo la superficie. Para bucear. Todo incluido.</p>
+    <button class="btn" id="verBillete">Ver mi billete</button>
+    <div class="scroll-hint">↓</div>
+  </header>
+
+  <section id="billete">
+    <h2 class="reveal">Tu <span>billete</span></h2>
+    <p class="lead reveal">Pasajera confirmada. Prepara las gafas de sol y las ganas de descubrir.</p>
+
+    <div class="ticket" id="ticket">
+      <div class="main">
+        <div class="label">Pasajera</div>
+        <div class="value">Odette</div>
+        <div class="row">
+          <div>
+            <div class="label">Destino</div>
+            <div class="value" id="destValue">¿Adónde?</div>
+            <div class="hint" id="destHint">Agua turquesa, arrecifes y peces de colores bajo la superficie.</div>
+            <div class="stamp">Destino revelado</div>
+          </div>
+          <div>
+            <div class="label">Experiencia</div>
+            <div class="value">Buceo</div>
+          </div>
+          <div>
+            <div class="label">Incluye</div>
+            <div class="value">Todo</div>
+          </div>
+        </div>
+      </div>
+      <div class="stub">
+        <div>
+          <div class="label" style="color:#9fd8e0">Clase</div>
+          <div class="value">Aventura</div>
+        </div>
+        <div>
+          <div class="label" style="color:#9fd8e0">Embarque</div>
+          <div class="value">Ya mismo</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Escenas que aparecen al revelar el destino -->
+    <div class="egypt" id="egypt">
+      <h3>Egipto, a orillas del Mar Rojo</h3>
+      <p class="sub-l">Así de bonito se ve el lugar al que vas</p>
+      <div class="scenes">
+        <figure class="scene">
+          <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <defs>
+              <linearGradient id="sea1" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#7ff4e8"/><stop offset=".5" stop-color="#2ee6d6"/><stop offset="1" stop-color="#0a8fa0"/>
+              </linearGradient>
+            </defs>
+            <rect width="400" height="300" fill="#dff7f4"/>
+            <rect y="120" width="400" height="180" fill="url(#sea1)"/>
+            <path d="M0 150 Q50 140 100 150 T200 150 T300 150 T400 150" stroke="#fff" stroke-opacity=".5" stroke-width="3" fill="none"/>
+            <path d="M0 190 Q60 180 120 190 T240 190 T360 190 T420 190" stroke="#fff" stroke-opacity=".35" stroke-width="2" fill="none"/>
+            <path d="M0 230 Q70 220 140 230 T280 230 T420 230" stroke="#fff" stroke-opacity=".25" stroke-width="2" fill="none"/>
+            <circle cx="320" cy="60" r="34" fill="#ffe9a8"/>
+            <path d="M0 120 L60 90 L120 118 L190 92 L260 116 L330 94 L400 118 L400 120 Z" fill="#c9a06a" opacity=".85"/>
+            <g fill="#ff9b6b" opacity=".9"><ellipse cx="90" cy="265" rx="14" ry="6"/><ellipse cx="300" cy="250" rx="11" ry="5"/></g>
+            <g fill="#ffd166"><ellipse cx="180" cy="270" rx="8" ry="4"/></g>
+          </svg>
+          <figcaption>Aguas turquesas del Mar Rojo</figcaption>
+        </figure>
+
+        <figure class="scene">
+          <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <defs>
+              <linearGradient id="sky2" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#ffb37a"/><stop offset=".55" stop-color="#ffd9a0"/><stop offset="1" stop-color="#f4d9a6"/>
+              </linearGradient>
+            </defs>
+            <rect width="400" height="300" fill="url(#sky2)"/>
+            <circle cx="200" cy="150" r="60" fill="#fff1c9" opacity=".9"/>
+            <path d="M40 240 L120 110 L200 240 Z" fill="#c9915a"/>
+            <path d="M120 110 L160 175 L120 240 Z" fill="#a87443" opacity=".6"/>
+            <path d="M150 240 L240 90 L330 240 Z" fill="#d7a46a"/>
+            <path d="M240 90 L285 165 L240 240 Z" fill="#b5824f" opacity=".6"/>
+            <path d="M0 240 L400 240 L400 300 L0 300 Z" fill="#f0c98e"/>
+            <path d="M0 262 Q100 255 200 262 T400 262 L400 300 L0 300 Z" fill="#e2b47a"/>
+          </svg>
+          <figcaption>Pirámides al atardecer</figcaption>
+        </figure>
+
+        <figure class="scene">
+          <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <defs>
+              <linearGradient id="sea3" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#5ff5e6"/><stop offset="1" stop-color="#0790a6"/>
+              </linearGradient>
+            </defs>
+            <rect width="400" height="300" fill="url(#sea3)"/>
+            <path d="M0 240 Q40 200 80 240 T160 240 T240 240 T320 240 T400 240 L400 300 L0 300 Z" fill="#f2b28a" opacity=".9"/>
+            <g fill="#ff7a6b">
+              <path d="M60 240 q8 -40 22 -30 q-6 14 4 30 z"/>
+              <path d="M140 240 q-6 -50 14 -54 q2 20 -6 54 z"/>
+              <path d="M280 240 q10 -36 28 -26 q-10 10 -4 26 z"/>
+            </g>
+            <g fill="#ffd166"><circle cx="120" cy="150" r="8"/><circle cx="150" cy="130" r="6"/><circle cx="260" cy="170" r="9"/></g>
+            <g fill="#ff9b6b"><circle cx="200" cy="200" r="7"/><circle cx="330" cy="130" r="6"/></g>
+            <g fill="#fff" opacity=".4"><circle cx="70" cy="110" r="3"/><circle cx="90" cy="90" r="2"/><circle cx="320" cy="60" r="2"/></g>
+          </svg>
+          <figcaption>Arrecifes para bucear</figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <div class="pop-zone reveal">
+      <p>Antes de embarcar, revienta estas burbujas 🫧</p>
+      <div id="popButtons"></div>
+      <div class="pop-msg" id="popMsg"></div>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="reveal">Algunas <span>ideas</span></h2>
+    <p class="lead reveal">Un viaje pensado para que solo tengas que disfrutar.</p>
+    <div class="perks">
+      <div class="perk reveal"><div class="ico">🤿</div><h3>Inmersiones</h3><p>Bautizos y salidas con instructor para explorar los arrecifes.</p></div>
+      <div class="perk reveal"><div class="ico">🐠</div><h3>Vida marina</h3><p>Peces de colores, tortugas y coral en aguas cristalinas.</p></div>
+      <div class="perk reveal"><div class="ico">🏘️</div><h3>Pueblos con encanto</h3><p>Calles tranquilas, terrazas frente al mar y rincones que descubrir.</p></div>
+      <div class="perk reveal"><div class="ico">🌅</div><h3>Todo incluido</h3><p>Vuelo, alojamiento y buceo organizados. Tú solo ven.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="reveal">Nuestros <span>recuerdos</span></h2>
+    <p class="lead reveal">Momentos que hemos vivido juntos, y los que vienen ahora.</p>
+    <div class="gallery" id="gallery"></div>
+  </section>
+
+  <section class="finale">
+    <h2 class="reveal">Nos vemos <span>bajo el agua</span></h2>
+    <p class="reveal">Respira hondo. Tu aventura empieza ya.</p>
+    <div class="sig reveal">Con todo el cariño del mundo 💙</div>
+  </section>
+
+</main>
+
+<footer>Hecho con cariño · Tu próxima aventura te espera</footer>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true">
+  <button class="close" aria-label="Cerrar">✕</button>
+  <button class="prev" aria-label="Anterior">‹</button>
+  <img id="lbImg" alt="">
+  <button class="next" aria-label="Siguiente">›</button>
+</div>
+
+<script>
+  const PHOTOS = [
+    "photos/p01.jpeg","photos/p02.jpeg","photos/p03.jpeg","photos/p04.jpeg","photos/p05.jpeg",
+    "photos/p06.jpeg","photos/p07.jpeg","photos/p08.jpeg","photos/p09.jpeg","photos/p10.jpeg",
+    "photos/p11.jpeg","photos/p12.jpeg","photos/p13.jpeg"
+  ];
+  const CAPTIONS = [
+    "Brisa de costa", "Rumbo a la aventura", "Juntos", "Paseo tranquilo", "Un día de sol",
+    "Al atardecer", "Risas compartidas", "Calles con historia", "Sonrisas de viaje", "Tarde de nieve",
+    "Rayos de sol", "Plan de amigos", "Cerca del mar"
+  ];
+  const INTRO_LINES = [
+    "Hay momentos que se quedan para siempre…",
+    "Y otros que empiezan ahora",
+    "Cada viaje juntos suma",
+    "Aire de mar y ganas de más",
+    "Sonrisas que lo dicen todo",
+    "Paseos sin prisa",
+    "Risas compartidas",
+    "Lugares con historia",
+    "Momentos de los que se habla",
+    "Un poco de nieve y mucha magia",
+    "Sol, luz y buena compañía",
+    "Un plan con los mejores",
+    "Y ahora… el mar te llama"
+  ];
+
+  const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+
+  // ===== MÚSICA ORIGINAL DE PIANO (generada en el navegador, sin archivos) =====
+  // Progresión C – Am – F – G con arpegios, bajo suave y eco.
+  let ac = null, master = null, musicTimer = null;
+  const midi = (m) => 440 * Math.pow(2, (m - 69) / 12);
+  const CHORDS = [
+    { root: 48, notes: [60, 64, 67, 72] },   // C
+    { root: 45, notes: [57, 60, 64, 69] },   // Am
+    { root: 41, notes: [53, 57, 60, 65] },   // F
+    { root: 43, notes: [55, 59, 62, 67] }    // G
+  ];
+  const ARP = [0, 1, 2, 3, 2, 1, 2, 1];      // patrón de corcheas sobre el acorde
+  const EIGHTH = 0.42;                       // segundos por corchea (~70 bpm)
+
+  function piano(freq, t, vol, dest) {
+    const o = ac.createOscillator(); o.type = 'sine'; o.frequency.value = freq;
+    const o2 = ac.createOscillator(); o2.type = 'sine'; o2.frequency.value = freq * 2;
+    const g = ac.createGain(); const g2 = ac.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 2.2);
+    g2.gain.setValueAtTime(0.0001, t);
+    g2.gain.exponentialRampToValueAtTime(vol * 0.18, t + 0.01);
+    g2.gain.exponentialRampToValueAtTime(0.0001, t + 0.6);
+    o.connect(g); o2.connect(g2); g.connect(dest); g2.connect(dest);
+    o.start(t); o2.start(t); o.stop(t + 2.3); o2.stop(t + 0.7);
+  }
+  function pad(chord, t, dur, dest) {
+    chord.notes.slice(0, 3).forEach(n => {
+      const o = ac.createOscillator(); o.type = 'triangle'; o.frequency.value = midi(n);
+      const g = ac.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.035, t + 0.8);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(dest); o.start(t); o.stop(t + dur + 0.1);
+    });
+  }
+  function bass(root, t, dest) {
+    const o = ac.createOscillator(); o.type = 'sine'; o.frequency.value = midi(root);
+    const g = ac.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.16, t + 0.03);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 1.8);
+    o.connect(g); g.connect(dest); o.start(t); o.stop(t + 1.9);
+  }
+
+  // Versión local: reproduce la canción extraída (cancion.mp3) en lugar de la melodía generada
+  function startSong() {
+    try {
+      window.songAudio = new Audio('cancion.mp3');
+      songAudio.volume = 0;
+      songAudio.play();
+      let v = 0;
+      const iv = setInterval(() => {
+        v = Math.min(0.8, v + 0.04); songAudio.volume = v;
+        if (v >= 0.8) clearInterval(iv);
+      }, 150);
+      return true;
+    } catch (e) { return false; }
+  }
+  function fadeSong() {
+    const a = window.songAudio; if (!a) return;
+    let v = a.volume;
+    const iv = setInterval(() => {
+      v = Math.max(0, v - 0.05); a.volume = v;
+      if (v <= 0) { clearInterval(iv); a.pause(); }
+    }, 100);
+  }
+
+  function startMusic() {
+    if (startSong()) return;
+    try {
+      ac = new (window.AudioContext || window.webkitAudioContext)();
+      master = ac.createGain();
+      master.gain.setValueAtTime(0, ac.currentTime);
+      master.gain.linearRampToValueAtTime(0.55, ac.currentTime + 3);
+      master.connect(ac.destination);
+
+      // Eco suave
+      const delay = ac.createDelay(); delay.delayTime.value = EIGHTH * 3;
+      const fb = ac.createGain(); fb.gain.value = 0.32;
+      const wet = ac.createGain(); wet.gain.value = 0.3;
+      delay.connect(fb); fb.connect(delay); delay.connect(wet); wet.connect(master);
+
+      const bus = ac.createGain(); bus.gain.value = 1;
+      bus.connect(master); bus.connect(delay);
+
+      // Tiempo absoluto: cada nota se programa en su instante exacto con unos segundos de antelación
+      let startT = null, n = 0;
+      const tick = () => {
+        if (startT === null) startT = ac.currentTime + 0.1;
+        const horizon = ac.currentTime + 6;
+        while (startT + n * EIGHTH < horizon) {
+          const t = startT + n * EIGHTH;
+          const bar = Math.floor(n / ARP.length) % CHORDS.length;
+          const pos = n % ARP.length;
+          const chord = CHORDS[bar];
+          piano(midi(chord.notes[ARP[pos]]), t, 0.22, bus);
+          if (pos === 0) {
+            pad(chord, t, EIGHTH * ARP.length, bus);
+            bass(chord.root, t, bus);
+          }
+          n++;
+        }
+      };
+      tick();
+      musicTimer = setInterval(tick, 500);
+    } catch (e) { /* sin audio: el vídeo sigue */ }
+  }
+  function stopMusic() {
+    if (window.songAudio) fadeSong();
+    if (musicTimer) clearInterval(musicTimer); musicTimer = null;
+    if (ac && master) {
+      master.gain.cancelScheduledValues(ac.currentTime);
+      master.gain.linearRampToValueAtTime(0, ac.currentTime + 1.5);
+      setTimeout(() => ac && ac.close(), 1700);
+    }
+  }
+
+  // ===== INTRO =====
+  const intro = document.getElementById('intro');
+  const introCap = document.getElementById('introCap');
+  const introBar = document.getElementById('introBar');
+  const skipBtn = document.getElementById('skipBtn');
+  let skipped = false;
+  const slides = PHOTOS.map(src => {
+    const wrap = document.createElement('div');
+    wrap.className = 'slide';
+    wrap.innerHTML = `<div class="bgfill" style="background-image:url('${src}')"></div><img class="pic" src="${src}" alt="">`;
+    intro.insertBefore(wrap, document.getElementById('introStart'));
+    return wrap;
+  });
+
+  async function runIntro() {
+    intro.classList.add('playing');
+    const total = PHOTOS.length;
+    let prev = null;
+    for (let i = 0; i < total && !skipped; i++) {
+      const cur = slides[i];
+      cur.classList.add('on');
+      if (prev) prev.classList.remove('on');
+      prev = cur;
+      introCap.textContent = INTRO_LINES[i] || CAPTIONS[i];
+      introCap.classList.remove('show'); void introCap.offsetWidth; introCap.classList.add('show');
+      introBar.style.width = ((i + 1) / total * 100) + '%';
+      await sleep(2800);
+    }
+    endIntro();
+  }
+
+  let ended = false;
+  function endIntro() {
+    if (ended) return;
+    ended = true;
+    stopMusic();
+    intro.classList.add('hidden');
+    document.body.classList.add('go');
+    window.scrollTo(0, 0);
+    setTimeout(() => { intro.style.display = 'none'; }, 1900);
+  }
+
+  document.getElementById('startBtn').addEventListener('click', () => {
+    document.getElementById('introStart').classList.add('gone');
+    startMusic();
+    setTimeout(runIntro, 800);
+  });
+  skipBtn.addEventListener('click', () => { skipped = true; endIntro(); });
+
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    intro.style.display = 'none';
+    document.body.classList.add('go');
+  }
+
+  // ===== REVELAR DESTINO AL VER EL BILLETE =====
+  const ticketEl = document.getElementById('ticket');
+  function revealDestination() {
+    document.getElementById('destValue').textContent = 'Egipto';
+    document.getElementById('destHint').textContent = 'Mar Rojo: aguas turquesas, arrecifes y buceo de ensueño.';
+    ticketEl.classList.add('revealed');
+    document.getElementById('egypt').classList.add('show');
+  }
+  document.getElementById('verBillete').addEventListener('click', () => {
+    document.getElementById('billete').scrollIntoView({ behavior: 'smooth' });
+    setTimeout(revealDestination, 700);
+  });
+
+  // ===== GALERÍA =====
+  const gallery = document.getElementById('gallery');
+  PHOTOS.forEach((src, i) => {
+    const fig = document.createElement('figure');
+    fig.className = 'photo reveal';
+    fig.style.setProperty('--tilt', ((i % 3) - 1) * 1.6 + 'deg');
+    fig.innerHTML = `<img src="${src}" alt="${CAPTIONS[i]}" loading="lazy"><figcaption>${CAPTIONS[i]}</figcaption>`;
+    fig.addEventListener('click', () => openLightbox(i));
+    gallery.appendChild(fig);
+  });
+
+  let current = 0;
+  const lb = document.getElementById('lightbox');
+  const lbImg = document.getElementById('lbImg');
+  function openLightbox(i) { current = i; lbImg.src = PHOTOS[i]; lbImg.alt = CAPTIONS[i]; lb.classList.add('show'); }
+  function closeLightbox() { lb.classList.remove('show'); }
+  function step(d) { current = (current + d + PHOTOS.length) % PHOTOS.length; lbImg.src = PHOTOS[current]; lbImg.alt = CAPTIONS[current]; }
+  lb.querySelector('.close').onclick = closeLightbox;
+  lb.querySelector('.prev').onclick = (e) => { e.stopPropagation(); step(-1); };
+  lb.querySelector('.next').onclick = (e) => { e.stopPropagation(); step(1); };
+  lb.addEventListener('click', (e) => { if (e.target === lb) closeLightbox(); });
+  document.addEventListener('keydown', (e) => {
+    if (!lb.classList.contains('show')) return;
+    if (e.key === 'Escape') closeLightbox();
+    if (e.key === 'ArrowLeft') step(-1);
+    if (e.key === 'ArrowRight') step(1);
+  });
+
+  // ===== BURBUJAS DE FONDO =====
+  const bg = document.getElementById('bubbles');
+  for (let i = 0; i < 24; i++) {
+    const b = document.createElement('span');
+    b.className = 'bubble';
+    const size = 10 + Math.random() * 46;
+    b.style.width = b.style.height = size + 'px';
+    b.style.left = Math.random() * 100 + '%';
+    b.style.animationDuration = (9 + Math.random() * 12) + 's';
+    b.style.animationDelay = (-Math.random() * 15) + 's';
+    bg.appendChild(b);
+  }
+
+  // ===== BURBUJAS PARA REVENTAR =====
+  const popMsgs = ["¡Pop! Ya casi tienes las aletas 🐚", "¡Pop! Un tiburón… amistoso 🦈", "¡Pop! Se oye el mar 🌊", "¡Pop! Próxima parada: agua turquesa 🐠", "¡Pop! Arrecife a la vista 🤿"];
+  const popWrap = document.getElementById('popButtons');
+  let popped = 0;
+  for (let i = 0; i < 5; i++) {
+    const p = document.createElement('button');
+    p.className = 'pop';
+    p.setAttribute('aria-label', 'Burbuja');
+    p.onclick = () => {
+      p.classList.add('gone');
+      document.getElementById('popMsg').textContent = popMsgs[popped % popMsgs.length];
+      popped++;
+      if (popped === 5) document.getElementById('popMsg').textContent = "¡Todas reventadas! Listas para bucear 🤿";
+    };
+    popWrap.appendChild(p);
+  }
+
+  // ===== ANIMACIONES AL HACER SCROLL =====
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+  const tio = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { ticketEl.classList.add('open'); tio.disconnect(); } });
+  }, { threshold: 0.5 });
+  tio.observe(ticketEl);
+</script>
+</body>
+</html>
